@@ -142,3 +142,39 @@ Not studied (grep: only mention is differential-privacy/artificial noise in intr
 - Found (and read above): arXiv:2405.08801 (Heredge, theory critique, same group) and arXiv:2504.12806 (Papadopoulos, empirical attack, same group). Both are verified, resolve.
 - Checked and NOT rebuttals: arXiv:2312.04447 (Privacy-preserving quantum FL via gradient hiding, Dec 2023; proposes a different defence, cites Kumar as contrast); arXiv:2605.03629 (adversarial entanglement perturbations in distributed VQAs, unrelated to gradient inversion).
 - Brief search found no independent-group (non-JPMorgan) rebuttal; absence not exhaustively verified -> UNVERIFIED.
+
+======================================================================
+## Forward-citation sweep (#31), checked 2026-12-01
+Metadata from arXiv and Crossref; what each is cited for, in the source's own words.
+
+- **Zhang, Shang, Guo, He, "DyLoC", QCNC 2026, pp. 578-585, doi:10.1109/QCNC69040.2026.00097.
+  ABSTRACT ONLY (via OpenAlex; Crossref carries none; full text not read).** Abstract: "Variational
+  quantum circuits face a critical tradeoff between privacy and trainability"; "To resolve this
+  impasse, DyLoC is proposed"; "Trainability is anchored to a polynomial-DLA ansatz while privacy is
+  externalized to the input and output interfaces"; Truncated Chebyshev Graph Encoding "to thwart
+  snapshot inversion", Dynamic Local Scrambling "to obfuscate gradients". The abstract does not name
+  Heredge et al.; cite only for the proposal, not for its numbers or how it defines the tradeoff.
+- **Sedrakyan, Grosshans, Kashefi, arXiv:2606.29293v2 (full text read, Sec. 3).** Quantum noise "is
+  not enough to replace the calibrated Gaussian mechanism of DP-SGD": its variance is data dependent
+  and "can collapse near the extreme expectation values ±1". "Quantum noise can still act as an
+  additional source of randomness and may therefore help against empirical privacy attacks, but the
+  formal privacy guarantee should continue to come from classical DP-SGD."
+- **Li, Thapa, Alpcan, Parampalli, arXiv:2607.11095v1 (full text read, Sec. 1).** Test-time
+  (adversarial-example) attacks, not gradient inversion. Shot noise makes white-box gradient
+  extraction cost a dimension-dependent shot budget; the defense "operates precisely when classical
+  simulation of the model's forward map is intractable"; a simulating attacker backpropagates "at
+  O(1) cost". Their own q <= 10 qubit runs are on the simulable side.
+- Watkins, Chen, Yoo, Sci. Rep. 13, 2453 (2023): hybrid QML model trained with a differentially
+  private optimizer, "without significantly diminishing model accuracy" (abstract).
+- McClean et al., Nat. Commun. 9, 4812 (2018): random circuits (2-design), gradient exponentially
+  small in qubits. Cerezo et al., Nat. Commun. 12, 1791 (2021): global costs vanish exponentially
+  even when shallow; local costs "at worst a polynomially vanishing gradient" at O(log n) depth,
+  for alternating layered ansatzes of local 2-designs. Our blocks are not 2-designs and each CNOT
+  chain has depth N-1: neither theorem covers our circuits.
+- Ragone et al., Nat. Commun. 15, 7172 (2024): exact loss variance of sufficiently deep circuits,
+  linked to the Lie algebra's dimension.
+- Cerezo et al., Nat. Commun. 16, 7907 (2025), a perspective: "evidence-on a case-by-case basis"
+  that many provably plateau-free models "can also admit classical simulation, provided that one can
+  collect some classical data from quantum devices"; ends on "the (many) caveats".
+- Wang et al., Nat. Commun. 12, 6961 (2021): local Pauli noise makes the gradient vanish
+  exponentially in n when depth grows linearly with n.

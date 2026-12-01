@@ -37,9 +37,9 @@ rows in
 - With 50 restarts instead of 10, most stuck seeds are recovered (8 qubits: 7→18, 8→17, 8→18,
   2→5). Encoding repetitions raise the attacker's cost; of the four circuits retested, only 8
   repetitions still held on most seeds.
-- Against 10 restarts, shot noise protects 8-qubit circuits at about 100 shots per expectation
-  value. For circuits the noiseless attack breaks, the reconstruction error then falls as about
-  S^-1/2.
+- At about 100 shots per expectation value, shot noise blocked the 10-restart attack on 8-qubit
+  circuits, but that is not a formal privacy guarantee. Where the noiseless attack succeeds, the
+  reconstruction error falls as about S^-1/2.
 - Batches of B inputs leaked at up to 0.67 unknowns (N·B) per effective parameter and never from
   1.14 up, where every seed had a different batch that fit the gradient as well as the true one.
 - Hiding binary labels lowered recovery for a label-free attack that solves for each sample's

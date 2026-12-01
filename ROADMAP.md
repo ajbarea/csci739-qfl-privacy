@@ -30,7 +30,7 @@ threat models, qualifiers, three different definitions of "overparameterized").
   the expressive encoding resists more often. First version's light-cone artifact found and fixed.
 - 2026-10-08: JAX harness (#10); RQ1 (400 attacks, 4 and 8 qubits) and RQ2 (600 attacks, 1e2-1e6
   shots) run with 20 seeds. Encoding reps raise the stuck rate at fixed parameters; shot noise
-  protects only 8-qubit circuits at ~100 shots. Report drafted from the results.
+  blocks the attack only on 8-qubit circuits at ~100 shots. Report drafted from the results.
 - 2026-10-09: one-page proposal sent to the instructor. Harness, RQ1, RQ2 and budget merged (#12).
 - 2026-10-09: client axis (#13): batches leak up to N·B/P_eff = 0.67 and never from 1.14 up (all
   ambiguous); hiding binary labels lowers recovery for a label-free attack (pooled McNemar p = 0.013), almost
