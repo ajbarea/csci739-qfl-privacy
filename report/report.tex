@@ -233,6 +233,8 @@ Under shot noise we also report the median reconstruction error. A paired compar
 known or not, before or after training) uses the exact McNemar test on the seeds recovered under
 one condition only. A pooled test adds the settings' discordant pairs and treats them as
 independent; we take the pooled test as primary and the per-setting tests as descriptive.
+Settings that share seeds and training examples are correlated, which makes the pooled $p$
+smaller than it should be, so it can overstate a difference but not hide one.
 Every setting uses \Seeds{} seeds, each with its own input and parameters. Error bars on
 recovered fractions are 95\% Wilson intervals.
 
