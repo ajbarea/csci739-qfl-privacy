@@ -14,6 +14,11 @@
 Verify: `flock -o /tmp/fleet-heavy.lock uv run pytest -q`, then
 `uv run --no-project python <graphe>/skills/latex/scripts/latex.py report/report.tex`.
 
+🔄 Branch `paper/rw-31` (#31): forward-citation sources added (Intro, Background, RQ2, Discussion,
+Limitations, Conclusion; notes in `report/related-work-notes.md`); shot noise framed as blocking
+this attack, not a guarantee (paper, README). 8 of 12 pages, dokimasia verify 22 verified. Talk
+deck already carried the Sedrakyan line (talks repo `qfl-privacy/`). Two fresh Opus review rounds, the second clean. Next: merge the PR closing #31.
+
 ## Next
 
 📋 The "Live lab" talk deck (fleet queue 2b(ii)): 10-12 slides + script in the talks repo, numbers

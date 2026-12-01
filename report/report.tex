@@ -66,7 +66,9 @@ minima. Papadopoulos et al.~\cite{papadopoulos2025} reconstruct inputs numerical
 that properties which make a VQC trainable also let an attacker extract snapshots of the encoded
 state. The three papers use three different definitions of overparameterization and three
 different attacks. Only Papadopoulos et al.\ add noise to the shared gradient, as Gaussian noise;
-none simulates the shot noise of a device that estimates it.
+none simulates the shot noise of a device that estimates it. Differential privacy is a standard
+defense~\cite{sedrakyan2026}. Watkins et al.~\cite{watkins2023} trained a simulated hybrid
+quantum-classical classifier with a differentially private optimizer, with little loss of accuracy.
 
 This report measures where the attack works on one controlled family of circuits. It asks five
 questions:
@@ -127,7 +129,18 @@ parameters is at least $\dim\mathfrak g$, a linear system recovers a snapshot of
 in time polynomial in $\dim\mathfrak g$, which they call a weak privacy breach. The attack is
 efficient only when the Lie algebra is polynomially large. Recovering $x$ itself needs further conditions on the
 encoding. In their analysis, Kumar et al.'s circuits stay private only because their Lie algebra
-is exponentially large, which also makes them untrainable.
+is exponentially large, which also makes them untrainable. Zhang et al.~\cite{zhang2026} propose
+DyLoC to resolve this tradeoff: a polynomial-sized Lie algebra keeps the ansatz trainable, and a
+new input encoding and gradient scrambling carry the privacy.
+
+\emph{Shot noise and simulation.} Li et al.~\cite{li2026} show that shot noise makes
+gradient-based test-time attacks on quantum classifiers expensive, because the attacker must
+estimate every gradient entry from measurements. They scope this defense to circuits that are hard
+to simulate classically; an attacker who can simulate the circuit backpropagates through the
+simulation instead. Cerezo et al.~\cite{cerezo2025} collect case-by-case evidence that many models
+with provably no barren plateaus can be simulated classically, given data from an initial run on a
+quantum device. They list many caveats. If that evidence holds, a provably plateau-free circuit
+may give the attacker the simulation shortcut that Li et al.'s defense assumes it lacks.
 
 Our encoding is linear re-uploading, not the Fourier tower. Its frequencies grow linearly in $r$,
 so our results test the mechanism Kumar et al.\ propose (more frequencies, more local minima) on a
@@ -386,7 +399,12 @@ dashed line is \CloseRad~rad.}
   for the exact gradient; at 4 qubits these were \ShotNoiseSmall{} and \ShotSignalSmall. Most
   8-qubit failures at 100 shots were ambiguous
   (\ShotLowAmbigLargeMin--\ShotLowAmbigLargeMax{} of \Seeds{} seeds): another input fit the noisy
-  gradient as well as the true one.
+  gradient as well as the true one. Our output is the expectation of a local
+  observable, the mean of single-qubit $Z$. Gradients of random 2-design circuits vanish
+  exponentially in the number of qubits~\cite{mcclean2018}. For circuits of local 2-designs, gradients
+  of global costs also vanish exponentially, while those of local costs at logarithmic depth vanish
+  at worst polynomially~\cite{cerezo2021}. Our blocks and circuits are not known to be 2-designs, and the CNOT chain makes depth grow
+  linearly in $N$, so neither result covers our circuits; two sizes cannot tell the two decays apart.
   \item \textbf{Below \CloseRad~rad, the error fell about as fast as the shot noise.} We fit log median
   error against $\log S$ on the \ShotSlopeCircuits{} circuits whose median error was within
   \CloseRad~rad at three or more shot counts, using only those counts. The slopes ran from
@@ -583,6 +601,13 @@ because their frequencies grow as $5^m$~\cite{kumar2023}. Ours grow linearly in 
 mechanism predicts slower growth in $r$ here. Whether the work factor grows exponentially with the
 number of qubits, our two sizes cannot test.
 
+\emph{Blocking this attack is not a privacy guarantee.} At 8 qubits, 100 shots per expectation
+value blocked this attack at \Restarts{} restarts on most seeds (Section~\ref{sec:rq2}). Sedrakyan
+et al.~\cite{sedrakyan2026} argue that quantum noise cannot replace the calibrated noise of
+differentially private SGD (DP-SGD). Its variance depends on the data and can collapse near
+expectation values of $\pm1$. They note that quantum noise may still help against empirical
+attacks, such as this one, but that a formal guarantee should come from the classical mechanism.
+
 \emph{Limitations.}
 \begin{itemize}
   \item All circuits are simulated and at most 8 qubits. The results show where each claim holds
@@ -597,10 +622,13 @@ number of qubits, our two sizes cannot test.
   \item The attacker starts inside the input domain $[0,\pi)^N$ but does not constrain its search
   to it, so a domain-aware attacker could reject some ambiguous preimages. The results do not store reconstructed inputs,
   so we cannot count how many lie inside it.
-  \item Shot noise is the only device noise modelled. Gate and readout noise are future work.
+  \item Shot noise is the only device noise modelled. Gate and readout noise are future work. Wang
+  et al.\ prove that local Pauli noise makes gradients vanish exponentially in the number of qubits
+  when depth grows linearly with it~\cite{wang2021}, as ours does.
   \item We do not measure trainability, which Heredge et al.\ tie to the same structure that
   enables the attack~\cite{heredge2025}. We also did not compute our circuits' Lie algebras, so we
-  cannot say whether their linear attack applies here.
+  cannot say whether their linear attack applies here or what the algebra's dimension predicts
+  for the loss variance of deep circuits~\cite{ragone2024}.
 \end{itemize}
 
 \section{Conclusion}
@@ -621,7 +649,10 @@ leak. At 8 qubits and 100 shots per expectation value, the input leaked on fewer
 the seeds of each of the three circuits tested; at 1000 shots this held for \ShotPrivateAtSecond. The attack on the 8-qubit $4\times1$ circuit came within \CloseRad~rad on
 fewer than half the seeds at every shot count. Without noise, \BudgetRestarts{} restarts
 recovered it on most seeds, and we did not run \BudgetRestarts{} restarts under noise. At 4 qubits every circuit leaked on at least
-half the seeds at every shot count we tried.
+half the seeds at every shot count we tried. Where shot noise blocked this attack, it gave no formal
+privacy guarantee~\cite{sedrakyan2026}. Our attacker simulates the circuit, so its own search pays
+no shots. The measurement cost Li et al.\ show~\cite{li2026} applies only to attackers who cannot
+simulate.
 
 From \BatchHeldMinRatio{} unknowns per effective parameter up, no batch was fully recovered:
 every attack found a different batch that fit the gradient as well as the true one. Up to
@@ -637,8 +668,10 @@ stuck. The \TrainedDeepCircuit{} circuit was recovered on fewer than half the se
 RQ1 counterpart. Fewer seeds were recovered after training on low-frequency curves, the task the circuits
 fit best, a lead to test rather than a finding.
 
-Whether a client can still train on gradients as noisy as 100 shots, and whether the attacker's cost
-grows exponentially with the number of qubits, are the questions this setup leaves open.
+This setup leaves three questions open: whether a client can still train on gradients as noisy as
+100 shots, whether the attacker's cost grows exponentially with the number of qubits, and whether
+the exact gradient shrinks only polynomially with qubits. Cerezo et al.\ prove that polynomial bound
+for local costs under assumptions our circuits do not meet~\cite{cerezo2021}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
